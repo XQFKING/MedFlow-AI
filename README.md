@@ -1,5 +1,7 @@
 # MedFlow AI — Hospital Operations & Intelligence
 
+**[Public synthetic-data demo](https://medflow-ai-public-demo.orangehamster8.chatgpt.site)** — Interactive sandbox using the original operational model and fictional workflows. The private-account backend and database remain separate. Not for actual patient or clinical use.
+
 **A full-stack, role-based hospital management system with a Python-trained operational machine-learning model, appointment forecasting and data-driven dashboards.** Rebuilt independently from the concepts in a legacy PHP/MySQL/XAMPP hospital project; no inherited PHP source, patient records, or third-party assets are included.
 
 > Educational portfolio prototype. The application starts with no records or accounts; ML training/evaluation data are generated. Never enter actual patient data or use this system to make medical decisions. Not a production electronic health record, billing platform, diagnostic or clinical risk system.

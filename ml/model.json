@@ -1,0 +1,39 @@
+{
+  "name": "Synthetic appointment no-show logistic regression",
+  "version": "1.0",
+  "seed": 2026,
+  "features": [
+    "leadDays/14",
+    "priorMissed/3",
+    "weekend",
+    "reminder"
+  ],
+  "weights": [
+    1.3493653957150549,
+    1.4355688666530533,
+    0.43284217134868175,
+    -1.0083416176421593
+  ],
+  "intercept": -1.9527163747381546,
+  "metrics": {
+    "accuracy": 0.71,
+    "precision": 0.6784565916398714,
+    "recall": 0.6151603498542274,
+    "auc": 0.7597973856626113,
+    "brier": 0.19562285664175497,
+    "confusion": [
+      [
+        357,
+        100
+      ],
+      [
+        132,
+        211
+      ]
+    ],
+    "train": 2400,
+    "test": 800,
+    "threshold": 0.5
+  },
+  "disclaimer": "Generated training and test records only. This is a demonstration of operations forecasting; not clinically validated or suitable for decisions about care."
+}

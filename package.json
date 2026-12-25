@@ -1,0 +1,23 @@
+{
+  "name": "medflow-ai-hospital",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node server/build.mjs",
+    "start": "node server/local.mjs",
+    "test": "node --test tests/*.test.js",
+    "train:model": "python ml/train_model.py",
+    "recover:admin": "node server/recover-admin.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "1.59.0"
+  },
+  "devDependencies": {
+    "vite": "5.4.21",
+    "esbuild": "0.21.5"
+  }
+}

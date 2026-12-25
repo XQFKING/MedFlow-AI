@@ -1,0 +1,16 @@
+// Synthetic fixture data exclusively for automated tests; never imported by runtime.
+import {DEPTS,TIMES,offsetDay,passwordHash} from '../server/core.js';
+const DEMO_PASSWORD='MedFlowDemo!2026';
+const now=()=>new Date().toISOString();
+const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
+const ph=(n)=>Array.from({length:n},()=>'?').join(',');
+function insertStatements(table,columns,values,max=8){let a=[];for(let i=0;i<values.length;i+=max){let group=values.slice(i,i+max);a.push({sql:`INSERT OR IGNORE INTO ${table}(${columns.join(',')}) VALUES ${group.map(()=>`(${ph(columns.length)})`).join(',')}`,args:group.flat()})}return a}
+export async function seed(db){if(await db.get("SELECT value FROM meta WHERE key='seed-v1'"))return;const ts=now(),doctorNames=['Dr. Anika Rao','Dr. Arjun Mehta','Dr. Mira Sen','Dr. Kabir Joshi','Dr. Neha Kapoor','Dr. Omar Ali'],doctorRows=doctorNames.map((n,i)=>[i+1,n,DEPTS[i],650+i*100,1]);let patientRows=[];
+const given=['Aarav','Isha','Dev','Maya','Rohan','Ananya','Vihaan','Sara','Aditi','Kunal','Nisha','Kabir'],last=['Demo','Sample','Test','Example'];
+for(let i=0;i<36;i++) patientRows.push([i+1,given[i%12]+' '+last[Math.floor(i/12)],18+(i*11)%66,['Female','Male','Other'][i%3],`patient${i+1}@example.invalid`,i%6+1,ts]);
+const users=[['Demo Administrator','admin@medflow.demo','admin',null,null],['Dr. Anika Rao','doctor@medflow.demo','doctor',1,null],['Aarav Demo','patient@medflow.demo','patient',null,1]],auth=[];
+for(let i=0;i<users.length;i++){const u=users[i],salt=random(16);auth.push([i+1,u[0],u[1],salt,await passwordHash(DEMO_PASSWORD,salt,db.passwordIterations),u[2],u[3],u[4],ts])}
+let appointments=[],id=1;const today=offsetDay(0);
+for(let offset=-29;offset<=10;offset++){const count=offset<0?4+(Math.abs(offset*7)%5):offset===0?7:2+(offset*3)%4;for(let j=0;j<count;j++){const doctor=(j+Math.abs(offset))%6+1,patient=(id*7+doctor)%36+1,time=TIMES[Math.floor(j/6)*2+((Math.abs(offset)+j)%4)],date=offsetDay(offset),r=(id*29)%100,status=offset<0?(r<15?'No-show':r<23?'Cancelled':'Completed'):'Scheduled',reminder=id%3===0?0:1;appointments.push([id++,patient,doctor,date,time,['Routine consultation','Scheduled follow-up','General check-in','Review visit'][j%4],status,reminder,offsetDay(offset-(id%25+1)),650+(doctor-1)*100,ts])}}
+const notes=[[1,1,1,'Fictional demonstration visit note: follow-up was recorded. No medical recommendation is provided.',ts],[2,2,2,'Example visit documentation. Patient reported a scheduling preference.',ts]];
+const statements=[...insertStatements('doctors',['id','name','dept','fee','active'],doctorRows),...insertStatements('patients',['id','name','age','gender','email','assigned_doctor','created_at'],patientRows),...insertStatements('users',['id','name','email','salt','password_hash','role','doctor_id','patient_id','created_at'],auth),...insertStatements('appointments',['id','patient_id','doctor_id','date','time','reason','status','reminder','booked_on','fee','created_at'],appointments),...insertStatements('visit_notes',['id','patient_id','doctor_id','note','created_at'],notes),{sql:"INSERT OR IGNORE INTO meta(key,value) VALUES('seed-v1','synthetic')",args:[]}];await db.batch(statements)}
